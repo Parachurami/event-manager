@@ -68,6 +68,9 @@ func (s *Store) CreateUser(ctx context.Context, params *types.CreateUserParams) 
 			return nil, err
 		}
 	}
+	if id == "" {
+		return nil, failures.UserAlreadyExists
+	}
 
 	path, err := utils.GenerateQr(id)
 	if err != nil {
