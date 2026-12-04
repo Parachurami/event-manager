@@ -17,6 +17,32 @@ func main() {
 		log.Println(err.Error())
 	}
 	conn, conErr := db.InitDB(ctx)
+	userCreationQuery := `
+	CREATE TABLE IF NOT EXISTS users(
+	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+	firstName TEXT NOT NULL,
+	lastName TEXT NOT NULL,
+	createdAt timestamptz DEFAULT now()
+)
+
+
+	`
+
+	attendeesCreationQuery := `
+	CREATE TABLE attendees(
+	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+	userID uuid NOT NULL,
+	createdAt timestamptz DEFAULT now(),
+	updatedAt timestamptz DEFAULT now(),
+	CONSTRAINT fk_users FOREIGN KEY (userID) REFERENCES users(id) on DELETE CASCADE
+)
+	`
+	if _, err := conn.Exec(ctx, userCreationQuery); err != nil {
+		log.Println(err.Error())
+	}
+	if _, err := conn.Exec(ctx, attendeesCreationQuery); err != nil {
+		log.Println(err.Error())
+	}
 	if conErr != nil {
 		log.Println(conErr.Error())
 	}
