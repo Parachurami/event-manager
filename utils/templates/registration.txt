@@ -1,0 +1,20 @@
+Hi {{.FirstName}},
+
+Thanks for registering for {{.EventName}}. Your spot is confirmed, and here are the details you'll need on the day.
+
+Date:  {{.Date}}
+{{- if .Time}}
+Time:  {{.Time}}
+{{- end}}
+Venue: {{.Venue}}
+{{- if .EventURL}}
+
+View event details: {{.EventURL}}
+{{- end}}
+
+See you there,
+The {{.EventName}} team
+
+---
+You're receiving this email because {{.Email}} was used to register for {{.EventName}}.
+If you didn't sign up, you can safely ignore this message.

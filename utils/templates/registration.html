@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="x-apple-disable-message-reformatting">
+  <title>You're registered for {{.EventName}}</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f5f7; font-family:Arial, Helvetica, sans-serif; color:#1f2933;">
+  <!-- Preview text shown in the inbox list, hidden in the email body -->
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">
+    Your spot at {{.EventName}} on {{.Date}} is confirmed. Here are the details.
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f5f7;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px; background-color:#ffffff; border-radius:8px;">
+
+          <!-- Header -->
+          <tr>
+            <td style="padding:28px 32px; border-bottom:1px solid #e4e7eb;">
+              <p style="margin:0; font-size:18px; font-weight:bold; color:#1f2933;">{{.EventName}}</p>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:32px;">
+              <p style="margin:0 0 16px; font-size:16px; line-height:24px;">Hi {{.FirstName}},</p>
+              <p style="margin:0 0 24px; font-size:16px; line-height:24px;">
+                Thanks for registering for {{.EventName}}. Your spot is confirmed, and here are the details you'll need on the day.
+              </p>
+
+              <!-- Event details -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8f9fb; border-radius:6px;">
+                <tr>
+                  <td style="padding:20px 24px;">
+                    <p style="margin:0 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#616e7c;">Date</p>
+                    <p style="margin:0 0 16px; font-size:16px; color:#1f2933;">{{.Date}}</p>
+                    {{if .Time}}
+                    <p style="margin:0 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#616e7c;">Time</p>
+                    <p style="margin:0 0 16px; font-size:16px; color:#1f2933;">{{.Time}}</p>
+                    {{end}}
+                    <p style="margin:0 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#616e7c;">Venue</p>
+                    <p style="margin:0; font-size:16px; color:#1f2933;">{{.Venue}}</p>
+                  </td>
+                </tr>
+              </table>
+
+              {{if .EventURL}}
+              <!-- Button -->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;">
+                <tr>
+                  <td style="border-radius:6px; background-color:#2563eb;">
+                    <a href="{{.EventURL}}" style="display:inline-block; padding:12px 24px; font-size:15px; font-weight:bold; color:#ffffff; text-decoration:none;">View event details</a>
+                  </td>
+                </tr>
+              </table>
+              {{end}}
+
+              <p style="margin:28px 0 0; font-size:16px; line-height:24px;">
+                See you there,<br>
+                The {{.EventName}} team
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:20px 32px; border-top:1px solid #e4e7eb;">
+              <p style="margin:0; font-size:13px; line-height:20px; color:#7b8794;">
+                You're receiving this email because {{.Email}} was used to register for {{.EventName}}.
+                If you didn't sign up, you can safely ignore this message.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+
+        <p style="margin:16px 0 0; font-size:12px; color:#9aa5b1;">&copy; {{.Year}} {{.EventName}}</p>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
