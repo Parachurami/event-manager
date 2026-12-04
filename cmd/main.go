@@ -22,6 +22,7 @@ func main() {
 	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 	firstName TEXT NOT NULL,
 	lastName TEXT NOT NULL,
+	email TEXT UNIQUE NOT NULL,
 	createdAt timestamptz DEFAULT now()
 )
 
@@ -29,7 +30,7 @@ func main() {
 	`
 
 	attendeesCreationQuery := `
-	CREATE TABLE attendees(
+	CREATE TABLE IF NOT EXISTS attendees(
 	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 	userID uuid NOT NULL,
 	createdAt timestamptz DEFAULT now(),

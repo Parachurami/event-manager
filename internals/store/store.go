@@ -39,6 +39,7 @@ func (s *Store) CreateUser(ctx context.Context, params *types.CreateUserParams) 
 	rows, executionErr := s.db.Query(ctx, query, args...)
 	if executionErr != nil {
 		if strings.Contains(executionErr.Error(), "email") {
+			log.Println(executionErr)
 			return nil, errors.New("User already exists")
 		}
 		log.Printf("Execution Error in store: %v\n", executionErr.Error())
