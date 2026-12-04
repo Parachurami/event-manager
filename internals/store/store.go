@@ -92,7 +92,7 @@ func (s *Store) CreateUser(ctx context.Context, params *types.CreateUserParams) 
 		LastName:  params.LastName,
 		Email:     params.Email,
 		CreatedAt: time.Now(),
-		QrCode:    fmt.Sprintf("http://localhost:8081/%s", path),
+		QrCode:    fmt.Sprintf("http://events.juniordev.net/qr/%s", path),
 	}, nil
 }
 
