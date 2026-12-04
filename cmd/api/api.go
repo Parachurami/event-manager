@@ -4,8 +4,11 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 	"time"
 
+	appconfig "github.com/Parachurami/config"
 	"github.com/Parachurami/internals/store"
 	"github.com/Parachurami/internals/users"
 	"github.com/Parachurami/utils"
@@ -55,8 +58,26 @@ func (app *application) Mount() http.Handler {
 		r.Post("/users", usersHandler.CreateUser)
 		r.Post("/verify", usersHandler.VerifyUser)
 		r.Get("/users", usersHandler.GetVerifiedUsers)
+		r.Get("/qr/{name}", downloadQr)
 	})
 	return router
+}
+
+// downloadQr serves a generated QR code as a file download, so the browser saves
+// it instead of opening it in a new tab.
+func downloadQr(w http.ResponseWriter, r *http.Request) {
+	name := chi.URLParam(r, "name")
+	if name != filepath.Base(name) || filepath.Ext(name) != ".png" {
+		http.NotFound(w, r)
+		return
+	}
+	path := filepath.Join(appconfig.PUBLIC_QR_PATH, name)
+	if info, err := os.Stat(path); err != nil || info.IsDir() {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Disposition", `attachment; filename="asotele-alejo-pass.png"`)
+	http.ServeFile(w, r, path)
 }
 
 func (app *application) Run(handler http.Handler) error {
