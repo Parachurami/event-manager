@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Masterminds/squirrel"
+	"github.com/Parachurami/internals/failures"
 	"github.com/Parachurami/types"
 	"github.com/Parachurami/utils"
 	"github.com/jackc/pgx/v5"
@@ -92,4 +94,81 @@ func (s *Store) CreateUser(ctx context.Context, params *types.CreateUserParams) 
 		CreatedAt: time.Now(),
 		QrCode:    fmt.Sprintf("http://localhost:8081/%s", path),
 	}, nil
+}
+
+func (s *Store) VerifyUser(ctx context.Context, params *types.VerifyUserParams) (*types.User, error) {
+	if strings.Trim(params.UserID, " ") == "" || params == nil {
+		return nil, errors.New("All fields are required")
+	}
+	sql, args, err := utils.Builder.Select("*").From("users").Where(squirrel.Eq{"id": params.UserID}).ToSql()
+	if err != nil {
+		return nil, err
+	}
+	rows, err := s.db.Query(ctx, sql, args...)
+
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, failures.UserNotFound
+		}
+		return nil, err
+	}
+	// defer rows.Close()
+	user := new(types.User)
+
+	for rows.Next() {
+		if err := rows.Scan(&user.ID, &user.FirstName, &user.LastName, &user.Email, &user.CreatedAt); err != nil {
+			return nil, err
+		}
+	}
+	if user.ID == "" {
+		return nil, failures.UserNotFound
+	}
+	log.Println(*user)
+	log.Println(rows)
+
+	getAttendeeQuery, args, err := utils.Builder.Select("*").From("attendees").Where(squirrel.Eq{"userID": user.ID}).ToSql()
+	if err != nil {
+		return nil, err
+	}
+	rows, err = s.db.Query(ctx, getAttendeeQuery, args...)
+	if err != nil {
+		return nil, err
+	}
+	attendee := new(types.Attendee)
+	for rows.Next() {
+		if err := rows.Scan(&attendee.ID, &attendee.UserID, &attendee.CreatedAt, &attendee.UpdatedAt); err != nil {
+			return nil, err
+		}
+	}
+	if attendee.ID != "" {
+		return nil, failures.UserAlreadyVerified
+	}
+	attendeeQuery, args, err := utils.Builder.Insert("attendees").Columns("userID").Values(params.UserID).ToSql()
+	if _, err := s.db.Exec(ctx, attendeeQuery, args...); err != nil {
+		return nil, err
+	}
+
+	return user, nil
+}
+
+func (s *Store) GetVerifiedUsers(ctx context.Context) ([]types.User, error) {
+	query, args, err := utils.Builder.
+		Select("u.id", "u.firstName", "u.lastName", "u.email", "u.createdAt").
+		From("users u").
+		Join("attendees a ON a.userId = u.id").
+		ToSql()
+	if err != nil {
+		return nil, err
+	}
+
+	rows, err := s.db.Query(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	users, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (types.User, error) {
+		var u types.User
+		err := row.Scan(&u.ID, &u.FirstName, &u.LastName, &u.Email, &u.CreatedAt)
+		return u, err
+	})
+	return users, err
 }

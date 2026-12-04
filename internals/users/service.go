@@ -10,6 +10,8 @@ import (
 
 type Service interface {
 	CreateUser(params *types.CreateUserParams) (*types.User, error)
+	VerifyUser(params *types.VerifyUserParams) (*types.User, error)
+	GetVerifiedUsers() ([]types.User, error)
 }
 
 type svc struct {
@@ -30,4 +32,19 @@ func (s *svc) CreateUser(params *types.CreateUserParams) (*types.User, error) {
 		return nil, err
 	}
 	return user, nil
+}
+
+func (s *svc) VerifyUser(params *types.VerifyUserParams) (*types.User, error) {
+	ctx := context.Background()
+	user, err := s.store.VerifyUser(ctx, params)
+	if err != nil {
+		return nil, err
+	}
+	return user, nil
+}
+
+func (s *svc) GetVerifiedUsers() ([]types.User, error) {
+	ctx := context.Background()
+	users, err := s.store.GetVerifiedUsers(ctx)
+	return users, err
 }

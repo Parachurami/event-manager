@@ -23,3 +23,7 @@ type CreateUserParams struct {
 	LastName  string `json:"lastName"`
 	Email     string `json:"email"`
 }
+
+type VerifyUserParams struct {
+	UserID string `json:"userID"`
+}
