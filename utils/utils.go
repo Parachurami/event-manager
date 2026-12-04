@@ -64,3 +64,8 @@ func GenerateQr(userId string) (string, error) {
 	}
 	return fileName, nil
 }
+
+// QrPNG returns the QR code for a user as PNG bytes, for embedding in emails.
+func QrPNG(userId string) ([]byte, error) {
+	return qrcode.Encode(userId, qrcode.High, 256)
+}

@@ -7,6 +7,10 @@ Date:  {{.Date}}
 Time:  {{.Time}}
 {{- end}}
 Venue: {{.Venue}}
+{{- if .QRCode}}
+
+Your entry QR code is in the HTML version of this email. Show it at the entrance to check in.
+{{- end}}
 {{- if .EventURL}}
 
 View event details: {{.EventURL}}

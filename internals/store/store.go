@@ -74,7 +74,11 @@ func (s *Store) CreateUser(ctx context.Context, params *types.CreateUserParams) 
 		log.Print(err)
 		return nil, err
 	}
-	// log.Printf("Qr code: %v\n", string(qrCode))
+	qrPNG, err := utils.QrPNG(id)
+	if err != nil {
+		log.Print(err)
+		return nil, err
+	}
 	go s.mailer.SendRegistration(params.Email, utils.RegistrationEmail{
 		FirstName: params.FirstName,
 		Email:     params.Email,
@@ -84,6 +88,7 @@ func (s *Store) CreateUser(ctx context.Context, params *types.CreateUserParams) 
 		Venue:     "SS15 Youth Church",
 		EventURL:  "",
 		Year:      2026,
+		QRCode:    qrPNG,
 	})
 
 	return &types.User{

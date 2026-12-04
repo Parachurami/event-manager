@@ -1,9 +1,11 @@
 package utils
 
 import (
+	"bytes"
 	"embed"
 	"fmt"
 	htmltemplate "html/template"
+	"log"
 	texttemplate "text/template"
 	"time"
 
@@ -29,6 +31,7 @@ type RegistrationEmail struct {
 	Venue     string
 	EventURL  string
 	Year      int
+	QRCode    []byte // PNG bytes; embedded inline and shown in the HTML version
 }
 
 func (m *Mailer) SendRegistration(to string, data RegistrationEmail) error {
@@ -58,6 +61,14 @@ func (m *Mailer) SendRegistration(to string, data RegistrationEmail) error {
 	if err := msg.AddAlternativeHTMLTemplate(htmlTemplates.Lookup("registration.html"), data); err != nil {
 		return fmt.Errorf("render html template: %w", err)
 	}
+	if len(data.QRCode) > 0 {
+		// go-mail sets Content-ID to <qrcode.png>; the HTML template references it as cid:qrcode.png.
+		if err := msg.EmbedReader("qrcode.png", bytes.NewReader(data.QRCode)); err != nil {
+			return fmt.Errorf("embed qr code: %w", err)
+		}
+	}
 
-	return m.client.DialAndSend(msg)
+	err := m.client.DialAndSend(msg)
+	log.Println(err)
+	return err
 }
