@@ -1,24 +1,40 @@
-Hi {{.FirstName}},
+MIMITES PRESENTS
+ÀSÓTÈLÈ-ÀLÈJÓ: PROPHECIES OF A STRANGER
+Premiere Screening
 
-Thanks for registering for {{.EventName}}. Your spot is confirmed, and here are the details you'll need on the day.
+You're on the list, {{.FirstName}}.
 
-Date:  {{.Date}}
+Your seat at the premiere is confirmed. Keep this email. Everything you need on the day is below.
+
+DATE
+{{.Date}}
 {{- if .Time}}
-Time:  {{.Time}}
+
+TIME
+{{.Time}}
 {{- end}}
-Venue: {{.Venue}}
+
+VENUE
+{{.Venue}}
+{{- if .VenueAddress}}
+{{.VenueAddress}}
+{{- end}}
+{{- if .MapsURL}}
+Get directions: {{.MapsURL}}
+{{- end}}
 {{- if .QRCode}}
 
-Your entry QR code is in the HTML version of this email. Show it at the entrance to check in.
+YOUR ENTRY PASS
+Your QR code is in the HTML version of this email. Show it at the entrance to check in.
 {{- end}}
 {{- if .EventURL}}
 
 View event details: {{.EventURL}}
 {{- end}}
 
-See you there,
-The {{.EventName}} team
+Arrive early. The drums begin on time.
+The Mimites team
 
 ---
-You're receiving this email because {{.Email}} was used to register for {{.EventName}}.
+You're receiving this email because {{.Email}} was used to register for the {{.EventName}}.
 If you didn't sign up, you can safely ignore this message.

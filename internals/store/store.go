@@ -83,15 +83,18 @@ func (s *Store) CreateUser(ctx context.Context, params *types.CreateUserParams) 
 		return nil, err
 	}
 	go s.mailer.SendRegistration(params.Email, utils.RegistrationEmail{
-		FirstName: params.FirstName,
-		Email:     params.Email,
-		EventName: "Mimites Movie Screening",
-		Date:      "18th December, 2026",
-		Time:      "12 pm",
-		Venue:     "SS15 Youth Church",
-		EventURL:  "",
-		Year:      2026,
-		QRCode:    qrPNG,
+		FirstName:    params.FirstName,
+		LastName:     params.LastName,
+		Email:        params.Email,
+		EventName:    "Mimites Movie Screening",
+		Date:         "Friday, 18th December, 2026",
+		Time:         "4 pm",
+		Venue:        "Youth Church Auditorium",
+		VenueAddress: "George Avenue by NDDC Road, Off Egbelu-Ogbogoro Road, Rumuolumeni, Port Harcourt",
+		EventURL:     "",
+		Year:         2026,
+		QRCode:       qrPNG,
+		MapsURL:      "https://maps.app.goo.gl/c8vVBUhhaVjCwyx46",
 	})
 
 	return &types.User{
