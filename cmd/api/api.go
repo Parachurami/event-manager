@@ -56,9 +56,14 @@ func (app *application) Mount() http.Handler {
 		usersService := users.NewService(store)
 		usersHandler := users.NewHandler(usersService)
 		r.Post("/users", usersHandler.CreateUser)
-		r.Post("/verify", usersHandler.VerifyUser)
-		r.Get("/users", usersHandler.GetVerifiedUsers)
+
 		r.Get("/qr/{name}", downloadQr)
+
+		r.Group(func(protectedRouter chi.Router) {
+			protectedRouter.Use(utils.ProtectedRoute)
+			protectedRouter.Post("/verify", usersHandler.VerifyUser)
+			protectedRouter.Get("/users", usersHandler.GetVerifiedUsers)
+		})
 	})
 	return router
 }

@@ -1,8 +1,11 @@
 package utils
 
 import (
+	"crypto/subtle"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"strconv"
 
 	"github.com/Masterminds/squirrel"
@@ -68,4 +71,25 @@ func GenerateQr(userId string) (string, error) {
 // QrPNG returns the QR code for a user as PNG bytes, for embedding in emails.
 func QrPNG(userId string) ([]byte, error) {
 	return qrcode.Encode(userId, qrcode.High, 256)
+}
+
+func ProtectedRoute(next http.Handler) http.Handler {
+	key := []byte(config.PROTECT_API_KEY)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got := []byte(r.Header.Get("X-API-KEY"))
+		if len(got) < 1 || subtle.ConstantTimeCompare(key, got) != 1 {
+			ServeResponse(w, map[string]any{
+				"status":  "error",
+				"message": "Unauthorized",
+			}, http.StatusUnauthorized)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func ServeResponse(w http.ResponseWriter, data map[string]any, statusCode int) {
+	w.Header().Set("content-type", "application/json")
+	w.WriteHeader(statusCode)
+	json.NewEncoder(w).Encode(data)
 }
